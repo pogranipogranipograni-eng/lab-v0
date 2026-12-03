@@ -1,0 +1,11 @@
+- name: Fleet report
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Render fleet report on the control machine
+      ansible.builtin.template:
+        src: fleet-report.md.j2
+        dest: "{{ playbook_dir }}/fleet-report.md"
+        mode: "0644"
+      delegate_to: localhost
+      run_once: true

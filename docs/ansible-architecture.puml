@@ -1,0 +1,80 @@
+@startuml ansible-lab-v0
+title Ansible lab-v0 — files, variables, execution flow
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+
+actor "Operator" as op
+
+package "lab-v0" {
+  component "justfile" as just
+  folder "ansible/" as adir {
+    file "inventory.yml" as inv
+    folder "group_vars/" as gv {
+      file "all.yml" as g_all
+      file "dev/main.yml" as g_dev
+      file "test/main.yml" as g_test
+      file "staging/main.yml" as g_stg
+      file "prod/main.yml" as g_prod
+    }
+    folder "templates/" as tmpl {
+      file "blog-app.conf.j2" as t_site
+      file "fleet-report.md.j2" as t_fleet
+    }
+    file "hardening.yml" as pb_hard
+    file "site.yml" as pb_site
+    file "fleet-report.yml" as pb_fleet
+    file "nginx.yml" as pb_ngx
+    file "root_ssh.yml" as pb_root
+    file "files/admin.pub" as f_admin
+  }
+  file "ansible/fleet-report.md\n(generated)" as out_md
+}
+
+node "VM blog-*\n(4 hosts)" as vms {
+  storage "/etc/nginx/conf.d/\nblog-app.conf" as out_ngx
+  storage "~ubuntu/ ~root/\nSSH keys" as out_ssh
+}
+
+op --> just : just harden-1 | site | fleet-report\n--limit optional
+just --> pb_hard : ansible-playbook
+just --> pb_site : ansible-playbook
+just --> pb_fleet : ansible-playbook
+
+inv .down.> pb_hard : -i inventory\n(hosts: names or web)
+inv .down.> pb_site
+inv .down.> pb_fleet
+
+note right of inv
+  **Groups (logical)**
+  dev / test / staging / prod
+  → 1 host each
+  web → all 4 hosts
+  db → empty
+
+  **Per host**
+  ansible_host, ansible_user
+end note
+
+g_all .down.> vms : vars on **every** host\n(app_config_dest, …)
+g_dev .down.> vms : **blog-dev** only
+g_test .down.> vms : **blog-test** only
+g_stg .down.> vms : **blog-staging** only
+g_prod .down.> vms : **blog-prod** only
+
+pb_hard --> vms : SSH become\npackages, SSH, admin user
+f_admin .down.> pb_hard : lookup file\nauthorized_key → admin
+
+pb_site --> t_site : template module\nmerges all + env vars
+t_site --> out_ngx : render on each **web** host
+
+pb_fleet --> vms : gather_facts: all
+pb_fleet --> t_fleet : template\nhostvars + groups['all']
+t_fleet --> out_md : delegate_to localhost\nrun_once
+
+pb_root --> vms : authorized_key → root
+f_admin .down.> pb_root : lookup file
+
+pb_ngx --> vms : nginx on target host(s)
+
+@enduml

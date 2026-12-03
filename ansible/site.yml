@@ -1,0 +1,18 @@
+- name: Deploy blog web configuration
+  hosts: web
+  become: true
+  tasks:
+    - name: Ensure nginx drop-in directory exists
+      ansible.builtin.file:
+        path: "{{ app_config_dest | dirname }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Render blog web configuration from template
+      ansible.builtin.template:
+        src: blog-app.conf.j2
+        dest: "{{ app_config_dest }}"
+        owner: "{{ config_owner }}"
+        mode: "{{ config_mode }}"

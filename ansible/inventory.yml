@@ -1,0 +1,40 @@
+all:
+  children:
+    dev:
+      hosts:
+        blog-dev:
+          ansible_host: 192.168.1.100
+          ansible_user: ubuntu
+      children:
+        db:
+          hosts: {}
+    test:
+      hosts:
+        blog-test:
+          ansible_host: 192.168.1.222
+          ansible_user: ubuntu
+      children:
+        db:
+          hosts: {}
+    staging:
+      hosts:
+        blog-staging:
+          ansible_host: 192.168.1.143
+          ansible_user: ubuntu
+      children:
+        db:
+          hosts: {}
+    prod:
+      hosts:
+        blog-prod:
+          ansible_host: 192.168.1.154
+          ansible_user: ubuntu
+      children:
+        db:
+          hosts: {}
+    web:
+      hosts:
+        blog-dev: {}
+        blog-test: {}
+        blog-staging: {}
+        blog-prod: {}

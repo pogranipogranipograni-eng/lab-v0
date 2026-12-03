@@ -1,0 +1,4 @@
+---
+app_config_dest: /etc/nginx/conf.d/blog-app.conf
+config_owner: root
+config_mode: "0644"

@@ -1,0 +1,14 @@
+# Ansible-managed blog web config — do not edit manually
+# worker_processes: {{ worker_processes }}
+
+server {
+    listen 80;
+    server_name {{ server_name }};
+
+    error_log /var/log/nginx/error.log {{ log_level }};
+
+    location / {
+        root /var/www/html;
+        index index.html;
+    }
+}

@@ -1,0 +1,9 @@
+- name: Install controller SSH public key for root
+  hosts: blog-dev,blog-test,blog-staging,blog-prod
+  become: true
+  tasks:
+    - name: Set SSH public key for root
+      ansible.posix.authorized_key:
+        user: root
+        state: present
+        key: "{{ lookup('ansible.builtin.file', 'files/admin.pub') }}"

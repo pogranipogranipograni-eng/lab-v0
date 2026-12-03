@@ -1,0 +1,4 @@
+---
+worker_processes: 4
+log_level: warn
+server_name: blog.example.com

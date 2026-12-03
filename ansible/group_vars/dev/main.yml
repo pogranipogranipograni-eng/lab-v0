@@ -1,0 +1,4 @@
+---
+worker_processes: 1
+log_level: debug
+server_name: blog-dev.local

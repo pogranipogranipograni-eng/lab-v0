@@ -1,0 +1,4 @@
+---
+worker_processes: 2
+log_level: info
+server_name: blog-test.local
